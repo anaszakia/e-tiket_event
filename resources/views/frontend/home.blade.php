@@ -21,10 +21,10 @@
                 Temukan pengalaman baru, hubungkan dengan komunitas, dan ciptakan kenangan indah
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up animation-delay-400">
-                <a href="#events" class="bg-white text-indigo-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl">
+                <a href="#events" class="bg-white text-indigo-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl smooth-scroll">
                     Jelajahi Event
                 </a>
-                <a href="#" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-indigo-600 transition-all transform hover:scale-105">
+                <a href="#" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-indigo-600 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl">
                     Cara Kerja
                 </a>
             </div>
@@ -73,25 +73,43 @@
 
         <!-- Category Filter -->
         <div class="flex flex-wrap justify-center gap-3 mb-12">
-            <button class="px-6 py-2 bg-indigo-600 text-white rounded-full font-medium hover:bg-indigo-700 transition-all category-filter" data-category="all">Semua</button>
+            <button class="px-6 py-2 bg-indigo-600 text-white rounded-full font-medium hover:bg-indigo-700 transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg category-filter active" data-category="all">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    Semua
+                </span>
+            </button>
             @foreach($categories as $category)
-                <button class="px-6 py-2 bg-white text-gray-700 rounded-full font-medium hover:bg-indigo-50 transition-all category-filter" data-category="{{ $category->id }}">
+                <button class="px-6 py-2 bg-white text-gray-700 rounded-full font-medium hover:bg-indigo-50 border border-gray-200 hover:border-indigo-300 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md category-filter" data-category="{{ $category->id }}">
                     {{ $category->name }}
                 </button>
             @endforeach
         </div>
 
+        @if($events->isEmpty())
+        <div class="text-center py-16">
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-gray-100 rounded-full mb-6">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-3">Event Tidak Tersedia</h3>
+            <p class="text-gray-600 mb-6">Maaf, saat ini tidak ada event yang tersedia.</p>
+        </div>
+        @else
         <!-- Events Grid -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <div id="events-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto transition-all duration-500">
             @foreach($events as $event)
-            <div class="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2" data-category="{{ $event->category->id }}">
+            <div class="event-card group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 opacity-100" data-category="{{ $event->category->id }}">
                 <div class="relative h-56 bg-gradient-to-br from-blue-400 to-indigo-600 overflow-hidden">
                     @if($event->image)
-                        <img src="{{ asset($event->image) }}" alt="{{ $event->title }}" class="w-full h-full object-cover">
+                        <img src="{{ asset($event->image) }}" alt="{{ $event->title }}" class="w-full h-full object-cover transition-opacity duration-300">
                     @else
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <svg class="w-24 h-24 text-white opacity-20" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/>
+                        <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-400 to-gray-600">
+                            <svg class="w-16 h-16 text-white opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
                     @endif
@@ -106,12 +124,18 @@
                     @endif
                 </div>
                 <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-semibold rounded-full">
+                            {{ $event->category->name }}
+                        </span>
+                        <div class="flex items-center gap-2 text-sm text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>{{ \Carbon\Carbon::parse($event->date)->format('d M Y') }}</span>
+                        </div>
+                    </div>
                     <div class="flex items-center gap-2 text-sm text-gray-500 mb-3">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>{{ \Carbon\Carbon::parse($event->date)->format('d M Y') }}</span>
-                        <span class="mx-2">•</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -120,33 +144,201 @@
                     </div>
                     <h3 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">{{ $event->title }}</h3>
                     <p class="text-gray-600 mb-4 line-clamp-2">{{ Str::limit($event->description, 100) }}</p>
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="text-sm text-gray-500">Mulai dari</div>
-                            <div class="text-2xl font-bold text-indigo-600">
-                                @if($event->ticketTypes->isNotEmpty())
-                                    Rp {{ number_format($event->ticketTypes->min('price'), 0, ',', '.') }}
-                                @else
-                                    -
-                                @endif
-                            </div>
+                    <div class="mb-4">
+                        <div class="text-sm text-gray-500">Mulai dari</div>
+                        <div class="text-2xl font-bold text-indigo-600">
+                            @if($event->ticketTypes->isNotEmpty())
+                                Rp {{ number_format($event->ticketTypes->min('price'), 0, ',', '.') }}
+                            @else
+                                -
+                            @endif
                         </div>
-                        <a href="{{ route('events.show', $event->id) }}" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-all transform hover:scale-105">
-                            Beli
-                        </a>
                     </div>
+                    @auth
+                    <a href="{{ route('events.show', $event->id) }}" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-all transform hover:scale-105 shadow-md hover:shadow-lg flex items-center justify-center gap-2 group">
+                        <span>Beli</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                    @else
+                    <a href="{{ route('user.login') }}?redirect={{ urlencode(route('events.show', $event->id)) }}" class="w-full bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-all transform hover:scale-105 shadow-md hover:shadow-lg flex items-center justify-center gap-2 group">
+                        <span>Beli</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                    @endauth
                 </div>
             </div>
             @endforeach
         </div>
 
         <div class="text-center mt-12">
-            <a href="#" class="inline-block bg-indigo-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-indigo-700 transition-all transform hover:scale-105 shadow-lg">
+            <a href="{{ route('events.index') }}" class="inline-block bg-indigo-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-indigo-700 transition-all transform hover:scale-105 shadow-lg">
                 Lihat Semua Event →
             </a>
         </div>
+        @endif
+
+        <!-- No Results Message -->
+        <div id="no-results" class="hidden text-center py-16">
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-gray-100 rounded-full mb-6">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-3">Tidak Ada Event Ditemukan</h3>
+            <p class="text-gray-600 mb-6">Maaf, tidak ada event untuk kategori ini saat ini.</p>
+            <button onclick="document.querySelector('[data-category=\"all\"]').click()" class="bg-indigo-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-indigo-700 transition-all transform hover:scale-105">
+                Lihat Semua Event
+            </button>
+        </div>
+
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            if (href !== '#' && document.querySelector(href)) {
+                e.preventDefault();
+                document.querySelector(href).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Category filter functionality
+    const categoryButtons = document.querySelectorAll('.category-filter');
+    const eventCards = document.querySelectorAll('.event-card');
+    const eventsGrid = document.getElementById('events-grid');
+    const noResults = document.getElementById('no-results');
+
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const categoryId = this.getAttribute('data-category');
+            
+            // Remove active class from all buttons
+            categoryButtons.forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg', 'active');
+                btn.classList.add('bg-white', 'text-gray-700', 'shadow-sm');
+            });
+            
+            // Add active class to clicked button
+            this.classList.remove('bg-white', 'text-gray-700', 'shadow-sm');
+            this.classList.add('bg-indigo-600', 'text-white', 'shadow-lg', 'active');
+            
+            // Add subtle animation to the button
+            this.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 200);
+            
+            // Filter events with animation
+            let visibleCount = 0;
+            eventCards.forEach((card, index) => {
+                const cardCategory = card.getAttribute('data-category');
+                
+                if (categoryId === 'all' || cardCategory === categoryId) {
+                    visibleCount++;
+                    // Fade in animation
+                    card.style.opacity = '0';
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease-in-out';
+                        card.style.opacity = '1';
+                    }, index * 50); // Stagger animation
+                } else {
+                    // Fade out animation
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300);
+                }
+            });
+            
+            // Show/hide no results message
+            setTimeout(() => {
+                if (visibleCount === 0) {
+                    eventsGrid.classList.add('hidden');
+                    noResults.classList.remove('hidden');
+                } else {
+                    eventsGrid.classList.remove('hidden');
+                    noResults.classList.add('hidden');
+                }
+            }, 400);
+        });
+    });
+
+    // Add scroll reveal animation for stats and features
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in-up');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    // Observe sections for scroll animations
+    document.querySelectorAll('.text-center, .grid').forEach(el => {
+        observer.observe(el);
+    });
+
+    // Add loading animation for images with error handling
+    document.querySelectorAll('img').forEach(img => {
+        // Create a placeholder for failed images
+        const placeholder = document.createElement('div');
+        placeholder.className = 'absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-400 to-gray-600';
+        placeholder.innerHTML = `
+            <svg class="w-16 h-16 text-white opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+        `;
+
+        img.addEventListener('load', function() {
+            this.classList.add('loaded');
+        });
+
+        img.addEventListener('error', function() {
+            // Hide the broken image and show placeholder
+            this.style.display = 'none';
+            this.parentElement.appendChild(placeholder);
+        });
+
+        // If image is already cached/loaded
+        if (img.complete && img.naturalHeight !== 0) {
+            img.classList.add('loaded');
+        } else if (img.complete && img.naturalHeight === 0) {
+            // Image failed to load
+            img.style.display = 'none';
+            img.parentElement.appendChild(placeholder);
+        }
+    });
+
+    // Add hover effect for event cards
+    eventCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+        });
+    });
+});
+</script>
 
 <!-- Features Section -->
 <section class="py-20 bg-white">
@@ -199,17 +391,23 @@
         <h2 class="text-4xl lg:text-5xl font-bold mb-6">Siap Memulai Petualangan?</h2>
         <p class="text-xl mb-10 max-w-2xl mx-auto text-indigo-100">Daftar sekarang dan dapatkan akses ke ribuan event menarik di seluruh Indonesia</p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#" class="bg-white text-indigo-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl">
-                Daftar Gratis
+            <a href="{{ route('user.login') }}" class="bg-white text-indigo-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl">
+                Masuk
             </a>
-            <a href="#" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-indigo-600 transition-all transform hover:scale-105">
-                Pelajari Lebih Lanjut
+            <a href="{{ route('user.register') }}" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white hover:text-indigo-600 transition-all transform hover:scale-105">
+                Daftar Gratis
             </a>
         </div>
     </div>
 </section>
 
 <style>
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Blob animation */
 @keyframes blob {
     0% { transform: translate(0px, 0px) scale(1); }
     33% { transform: translate(30px, -50px) scale(1.1); }
@@ -229,6 +427,7 @@
     animation-delay: 4s;
 }
 
+/* Fade in up animation */
 @keyframes fade-in-up {
     from {
         opacity: 0;
@@ -240,7 +439,7 @@
     }
 }
 
-.animate-fade-in-up {
+.animate-fade-in-up, .fade-in-up {
     animation: fade-in-up 0.6s ease-out;
 }
 
@@ -252,6 +451,92 @@
 .animation-delay-400 {
     animation-delay: 0.4s;
     animation-fill-mode: backwards;
+}
+
+/* Image loading animation */
+img {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
+img.loaded {
+    opacity: 1;
+}
+
+/* Card hover effects */
+.event-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.event-card:hover {
+    transform: translateY(-8px) scale(1.02);
+}
+
+/* Category button active state */
+.category-filter {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.category-filter.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50%;
+    height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    border-radius: 2px;
+}
+
+/* Pulse animation for featured badges */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.8;
+    }
+}
+
+.bg-green-500, .bg-red-500 {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Skeleton loading for better UX */
+@keyframes shimmer {
+    0% {
+        background-position: -468px 0;
+    }
+    100% {
+        background-position: 468px 0;
+    }
+}
+
+.skeleton {
+    animation-duration: 1.2s;
+    animation-fill-mode: forwards;
+    animation-iteration-count: infinite;
+    animation-name: shimmer;
+    animation-timing-function: linear;
+    background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+    background-size: 800px 104px;
+}
+
+/* Better focus states for accessibility */
+.category-filter:focus,
+a:focus,
+button:focus {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .event-card:hover {
+        transform: translateY(-4px);
+    }
 }
 </style>
 @endsection

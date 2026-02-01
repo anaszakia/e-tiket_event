@@ -355,6 +355,7 @@
 </div>
 @endsection
 
+@section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let ticketTypeIndex = 1;
@@ -468,3 +469,4 @@ document.addEventListener('DOMContentLoaded', function() {
     updateRemoveButtons();
 });
 </script>
+@endsection

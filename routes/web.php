@@ -11,9 +11,19 @@ use App\Http\Controllers\Frontend\HomeController;
 // Frontend home page
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-// Public event routes (accessible without authentication)
-Route::get('/events/{event}', [App\Http\Controllers\Event\DaftarEventController::class, 'show'])
+// Frontend event detail
+Route::get('/events/{id}', [\App\Http\Controllers\Frontend\EventController::class, 'show'])
     ->name('events.show');
+
+// Frontend checkout routes
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout/{eventId}/{ticketTypeId}', [\App\Http\Controllers\Frontend\CheckoutController::class, 'show'])
+        ->name('checkout.show');
+    Route::post('/checkout', [\App\Http\Controllers\Frontend\CheckoutController::class, 'store'])
+        ->name('checkout.store');
+    Route::get('/checkout/success/{orderId}', [\App\Http\Controllers\Frontend\CheckoutController::class, 'success'])
+        ->name('checkout.success');
+});
 
 // hanya bisa diakses tamu (belum login)
 Route::middleware('guest')->group(function () {
@@ -34,6 +44,20 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [LoginController::class, 'register'])
          ->middleware('log.sensitive')
          ->name('register.submit');
+    
+    // User Login Routes
+    Route::get('/user/login', [\App\Http\Controllers\Frontend\UserAuthController::class, 'showLoginForm'])
+         ->name('user.login');
+    Route::post('/user/login', [\App\Http\Controllers\Frontend\UserAuthController::class, 'login'])
+         ->middleware('log.sensitive')
+         ->name('user.login.submit');
+    
+    // User Register Routes
+    Route::get('/user/register', [\App\Http\Controllers\Frontend\UserAuthController::class, 'showRegisterForm'])
+         ->name('user.register');
+    Route::post('/user/register', [\App\Http\Controllers\Frontend\UserAuthController::class, 'register'])
+         ->middleware('log.sensitive')
+         ->name('user.register.submit');
     
     // Forgot Password Routes with OTP
     Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])
@@ -57,6 +81,11 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'logout'])
      ->middleware(['auth', 'log.sensitive'])
      ->name('logout');
+
+// User Logout
+Route::post('/user/logout', [\App\Http\Controllers\Frontend\UserAuthController::class, 'logout'])
+     ->middleware(['auth', 'log.sensitive'])
+     ->name('user.logout');
 
 
 
@@ -124,9 +153,6 @@ Route::middleware(['auth', 'log.sensitive'])->group(function () {
     // Role management routes
     Route::resource('roles', App\Http\Controllers\RoleController::class)
         ->middleware('permission:view roles');
-    Route::get('/roles/{role}', [App\Http\Controllers\RoleController::class, 'show'])
-        ->middleware('permission:view roles')
-        ->name('roles.show');
     Route::get('/roles/{role}/edit', [App\Http\Controllers\RoleController::class, 'edit'])
         ->middleware('permission:edit roles')
         ->name('roles.edit');
@@ -140,9 +166,6 @@ Route::middleware(['auth', 'log.sensitive'])->group(function () {
     // Permission management routes
     Route::resource('permissions', App\Http\Controllers\PermissionController::class)
         ->middleware('permission:view permissions');
-    Route::get('/permissions/{permission}', [App\Http\Controllers\PermissionController::class, 'show'])
-        ->middleware('permission:view permissions')
-        ->name('permissions.show');
     Route::get('/permissions/{permission}/edit', [App\Http\Controllers\PermissionController::class, 'edit'])
         ->middleware('permission:edit permissions')
         ->name('permissions.edit');
@@ -154,12 +177,55 @@ Route::middleware(['auth', 'log.sensitive'])->group(function () {
         ->name('permissions.destroy');
     
     // Category management routes
-    Route::resource('categories', App\Http\Controllers\Event\KategoriController::class)
-        ->middleware('permission:view categories');
+    Route::get('/categories', [App\Http\Controllers\Event\KategoriController::class, 'index'])
+        ->middleware('permission:view categories')
+        ->name('categories.index');
+    Route::get('/categories/create', [App\Http\Controllers\Event\KategoriController::class, 'create'])
+        ->middleware('permission:create categories')
+        ->name('categories.create');
+    Route::post('/categories', [App\Http\Controllers\Event\KategoriController::class, 'store'])
+        ->middleware('permission:create categories')
+        ->name('categories.store');
+    Route::get('/categories/{category}', [App\Http\Controllers\Event\KategoriController::class, 'show'])
+        ->middleware('permission:view categories')
+        ->name('categories.show');
+    Route::get('/categories/{category}/edit', [App\Http\Controllers\Event\KategoriController::class, 'edit'])
+        ->middleware('permission:edit categories')
+        ->name('categories.edit');
+    Route::put('/categories/{category}', [App\Http\Controllers\Event\KategoriController::class, 'update'])
+        ->middleware('permission:edit categories')
+        ->name('categories.update');
+    Route::delete('/categories/{category}', [App\Http\Controllers\Event\KategoriController::class, 'destroy'])
+        ->middleware('permission:delete categories')
+        ->name('categories.destroy');
     
     // Event management routes
-    Route::resource('events', App\Http\Controllers\Event\DaftarEventController::class)
-        ->middleware('permission:view events');
+    Route::get('/events', [App\Http\Controllers\Event\DaftarEventController::class, 'index'])
+        ->middleware('permission:view events')
+        ->name('events.index');
+    Route::get('/events/create', [App\Http\Controllers\Event\DaftarEventController::class, 'create'])
+        ->middleware('permission:create events')
+        ->name('events.create');
+    Route::post('/events', [App\Http\Controllers\Event\DaftarEventController::class, 'store'])
+        ->middleware('permission:create events')
+        ->name('events.store');
+    Route::get('/events/{event}/edit', [App\Http\Controllers\Event\DaftarEventController::class, 'edit'])
+        ->middleware('permission:edit events')
+        ->name('events.edit');
+    Route::put('/events/{event}', [App\Http\Controllers\Event\DaftarEventController::class, 'update'])
+        ->middleware('permission:edit events')
+        ->name('events.update');
+    Route::delete('/events/{event}', [App\Http\Controllers\Event\DaftarEventController::class, 'destroy'])
+        ->middleware('permission:delete events')
+        ->name('events.destroy');
 });
+
+// Public event show route (must be after specific routes to avoid conflicts)
+Route::get('/events/{event}', [App\Http\Controllers\Event\DaftarEventController::class, 'show'])
+    ->name('events.show');
+
+// Frontend event routes
+Route::get('/event/{event}', [App\Http\Controllers\Frontend\EventController::class, 'show'])
+    ->name('event.show');
 
 Route::redirect('/', '/home');
