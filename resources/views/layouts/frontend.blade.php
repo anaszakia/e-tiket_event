@@ -26,14 +26,42 @@
                 </div>
                 <div class="flex space-x-4">
                     @auth
-                        <span class="text-gray-700">Halo, {{ Auth::user()->name }}</span>
-                        <form method="POST" action="{{ route('user.logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition duration-300">Logout</button>
-                        </form>
+                        <!-- Dropdown untuk user yang sudah login -->
+                        <div class="relative">
+                            <button id="userDropdown" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-300 flex items-center space-x-2">
+                                <span>Halo, {{ Auth::user()->name }}</span>
+                                <i class="fas fa-chevron-down text-sm"></i>
+                            </button>
+                            <div id="userDropdownMenu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50 hidden">
+                                <a href="{{ route('orders.history') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition duration-300">
+                                    <i class="fas fa-history mr-2"></i>Riwayat Order
+                                </a>
+                                <hr class="border-gray-200">
+                                <form method="POST" action="{{ route('user.logout') }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition duration-300">
+                                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     @else
-                        <a href="{{ route('user.login') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-300">Login</a>
-                        <a href="{{ route('user.register') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition duration-300">Register</a>
+                        <!-- Dropdown untuk user yang belum login -->
+                        <div class="relative">
+                            <button id="authDropdown" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition duration-300 flex items-center space-x-2">
+                                <i class="fas fa-user mr-2"></i>
+                                <span>Akun</span>
+                                <i class="fas fa-chevron-down text-sm"></i>
+                            </button>
+                            <div id="authDropdownMenu" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50 hidden">
+                                <a href="{{ route('user.login') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition duration-300">
+                                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                                </a>
+                                <a href="{{ route('user.register') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition duration-300">
+                                    <i class="fas fa-user-plus mr-2"></i>Register
+                                </a>
+                            </div>
+                        </div>
                     @endauth
                 </div>
             </div>
@@ -151,6 +179,36 @@
                     });
                 });
             }
+
+            // Dropdown functionality
+            const userDropdown = document.getElementById('userDropdown');
+            const userDropdownMenu = document.getElementById('userDropdownMenu');
+            const authDropdown = document.getElementById('authDropdown');
+            const authDropdownMenu = document.getElementById('authDropdownMenu');
+
+            // Toggle user dropdown
+            if (userDropdown && userDropdownMenu) {
+                userDropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userDropdownMenu.classList.toggle('hidden');
+                    if (authDropdownMenu) authDropdownMenu.classList.add('hidden');
+                });
+            }
+
+            // Toggle auth dropdown
+            if (authDropdown && authDropdownMenu) {
+                authDropdown.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    authDropdownMenu.classList.toggle('hidden');
+                    if (userDropdownMenu) userDropdownMenu.classList.add('hidden');
+                });
+            }
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function() {
+                if (userDropdownMenu) userDropdownMenu.classList.add('hidden');
+                if (authDropdownMenu) authDropdownMenu.classList.add('hidden');
+            });
         });
     </script>
 

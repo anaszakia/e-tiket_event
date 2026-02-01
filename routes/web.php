@@ -23,7 +23,15 @@ Route::middleware('auth')->group(function () {
         ->name('checkout.store');
     Route::get('/checkout/success/{orderId}', [\App\Http\Controllers\Frontend\CheckoutController::class, 'success'])
         ->name('checkout.success');
+    Route::get('/orders/history', [\App\Http\Controllers\Frontend\CheckoutController::class, 'history'])
+        ->name('orders.history');
 });
+
+// Temporary route for testing
+Route::get('/test-success/{orderId}', function($orderId) {
+    $order = \App\Models\Order::with(['event', 'ticketType'])->findOrFail($orderId);
+    return view('frontend.checkout.success', compact('order'));
+})->name('test.success');
 
 // hanya bisa diakses tamu (belum login)
 Route::middleware('guest')->group(function () {

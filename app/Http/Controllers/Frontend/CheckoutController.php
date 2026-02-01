@@ -98,4 +98,14 @@ class CheckoutController extends Controller
 
         return view('frontend.checkout.success', compact('order'));
     }
+
+    public function history()
+    {
+        $orders = Order::with(['event', 'ticketType'])
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('frontend.orders.history', compact('orders'));
+    }
 }
